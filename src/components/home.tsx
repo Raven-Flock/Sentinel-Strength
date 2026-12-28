@@ -7,6 +7,7 @@ import { TRACKS } from "@/data/types";
 import { useStore } from "@/lib/store";
 import { recommend, streak, weekRhythm } from "@/lib/training";
 import { buttonClass, Kicker, Meter, Panel } from "./ui";
+import { TrainerCard } from "./trainer-card";
 
 function greeting(date = new Date()) {
   const hour = date.getHours();
@@ -147,6 +148,8 @@ export function Home() {
           Start session
         </Link>
       </Panel>
+
+      <TrainerCard />
 
       <section className="mt-6">
         <h2 className="font-display text-xl font-medium">Three-day rhythm</h2>
