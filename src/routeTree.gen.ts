@@ -15,6 +15,8 @@ import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as MoveExerciseIdRouteImport } from './routes/move.$exerciseId'
 import { Route as SessionSessionIdRouteImport } from './routes/session.$sessionId'
+import { Route as TrainerIndexRouteImport } from './routes/trainer.index'
+import { Route as TrainerDayIdRouteImport } from './routes/trainer.$dayId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +48,16 @@ const SessionSessionIdRoute = SessionSessionIdRouteImport.update({
   path: '/session/$sessionId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrainerIndexRoute = TrainerIndexRouteImport.update({
+  id: '/trainer/',
+  path: '/trainer/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrainerDayIdRoute = TrainerDayIdRouteImport.update({
+  id: '/trainer/$dayId',
+  path: '/trainer/$dayId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +66,8 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/move/$exerciseId': typeof MoveExerciseIdRoute
   '/session/$sessionId': typeof SessionSessionIdRoute
+  '/trainer/$dayId': typeof TrainerDayIdRoute
+  '/trainer/': typeof TrainerIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +76,8 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/move/$exerciseId': typeof MoveExerciseIdRoute
   '/session/$sessionId': typeof SessionSessionIdRoute
+  '/trainer/$dayId': typeof TrainerDayIdRoute
+  '/trainer': typeof TrainerIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,6 +87,8 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/move/$exerciseId': typeof MoveExerciseIdRoute
   '/session/$sessionId': typeof SessionSessionIdRoute
+  '/trainer/$dayId': typeof TrainerDayIdRoute
+  '/trainer/': typeof TrainerIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,6 +99,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/move/$exerciseId'
     | '/session/$sessionId'
+    | '/trainer/$dayId'
+    | '/trainer/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -89,6 +109,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/move/$exerciseId'
     | '/session/$sessionId'
+    | '/trainer/$dayId'
+    | '/trainer'
   id:
     | '__root__'
     | '/'
@@ -97,6 +119,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/move/$exerciseId'
     | '/session/$sessionId'
+    | '/trainer/$dayId'
+    | '/trainer/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -106,6 +130,8 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   MoveExerciseIdRoute: typeof MoveExerciseIdRoute
   SessionSessionIdRoute: typeof SessionSessionIdRoute
+  TrainerDayIdRoute: typeof TrainerDayIdRoute
+  TrainerIndexRoute: typeof TrainerIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -152,6 +178,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SessionSessionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trainer/': {
+      id: '/trainer/'
+      path: '/trainer'
+      fullPath: '/trainer/'
+      preLoaderRoute: typeof TrainerIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trainer/$dayId': {
+      id: '/trainer/$dayId'
+      path: '/trainer/$dayId'
+      fullPath: '/trainer/$dayId'
+      preLoaderRoute: typeof TrainerDayIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -162,6 +202,8 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   MoveExerciseIdRoute: MoveExerciseIdRoute,
   SessionSessionIdRoute: SessionSessionIdRoute,
+  TrainerDayIdRoute: TrainerDayIdRoute,
+  TrainerIndexRoute: TrainerIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

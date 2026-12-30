@@ -12,6 +12,28 @@ import type {
 } from "@/data/types";
 import { LEVELS } from "@/data/types";
 
+/** Local progress for the "My Trainer" program. Keys are day ids / exercise ids from trainer-program.json. */
+export type TrainerProgress = {
+  exercises: Record<string, boolean>;
+  days: Record<string, boolean>;
+  /** Set when Sean marks the program complete; null until then. */
+  completedAt: number | null;
+};
+
+export const defaultTrainerProgress: TrainerProgress = {
+  exercises: {},
+  days: {},
+  completedAt: null,
+};
+
+function cleanTrainer(value: Partial<TrainerProgress> | undefined): TrainerProgress {
+  return {
+    exercises: value?.exercises && typeof value.exercises === "object" ? { ...value.exercises } : {},
+    days: value?.days && typeof value.days === "object" ? { ...value.days } : {},
+    completedAt: typeof value?.completedAt === "number" ? value.completedAt : null,
+  };
+}
+
 export const defaultProfile: Profile = {
   onboarded: false,
   disclaimerAccepted: false,
@@ -45,6 +67,7 @@ type State = {
   tracks: Record<TrackId, TrackState>;
   logs: SessionLog[];
   notice: Notice;
+  trainer: TrainerProgress;
   updateProfile: (patch: Partial<Profile>) => void;
   finishOnboarding: (profile: Profile, level: LevelId) => void;
   setTrack: (track: TrackId) => void;
@@ -55,6 +78,9 @@ type State = {
   dropTrack: (track: TrackId, level: LevelId) => void;
   dismissNotice: () => void;
   resetAll: () => void;
+  toggleTrainerExercise: (exerciseId: string) => void;
+  setTrainerDayDone: (dayId: string, done: boolean) => void;
+  setTrainerProgramComplete: (complete: boolean) => void;
 };
 
 function memoryStorage(): Storage {
@@ -86,6 +112,7 @@ export const useStore = create<State>()(
       tracks: freshTracks(),
       logs: [],
       notice: null,
+      trainer: defaultTrainerProgress,
       updateProfile: (patch) => set((state) => ({ profile: { ...state.profile, ...patch } })),
       finishOnboarding: (profile, level) =>
         set({
@@ -93,6 +120,7 @@ export const useStore = create<State>()(
           tracks: freshTracks(level),
           logs: [],
           notice: null,
+          trainer: defaultTrainerProgress,
         }),
       setTrack: (track) => set((state) => ({ profile: { ...state.profile, preferredTrack: track } })),
       toggleCheck: (track, id) =>
@@ -172,6 +200,21 @@ export const useStore = create<State>()(
             },
           };
         }),
+      toggleTrainerExercise: (exerciseId) =>
+        set((state) => ({
+          trainer: {
+            ...state.trainer,
+            exercises: { ...state.trainer.exercises, [exerciseId]: !state.trainer.exercises[exerciseId] },
+          },
+        })),
+      setTrainerDayDone: (dayId, done) =>
+        set((state) => ({
+          trainer: { ...state.trainer, days: { ...state.trainer.days, [dayId]: done } },
+        })),
+      setTrainerProgramComplete: (complete) =>
+        set((state) => ({
+          trainer: { ...state.trainer, completedAt: complete ? Date.now() : null },
+        })),
       dismissNotice: () => set({ notice: null }),
       resetAll: () =>
         set({
@@ -179,6 +222,7 @@ export const useStore = create<State>()(
           tracks: freshTracks(),
           logs: [],
           notice: null,
+          trainer: defaultTrainerProgress,
           hydrated: true,
         }),
     }),
@@ -190,10 +234,13 @@ export const useStore = create<State>()(
         profile: state.profile,
         tracks: state.tracks,
         logs: state.logs,
+        trainer: state.trainer,
       }),
       onRehydrateStorage: () => (state) => {
+        const persisted = state as (typeof state & { trainer?: Partial<TrainerProgress> }) | undefined;
         useStore.setState({
           hydrated: true,
+          trainer: cleanTrainer(persisted?.trainer),
           profile: { ...defaultProfile, ...state?.profile },
           tracks: {
             strength: { ...defaultTrack, ...state?.tracks?.strength, checks: state?.tracks?.strength?.checks ?? {} },
